@@ -37,6 +37,23 @@ import {
   UserCheck
 } from 'lucide-react';
 
+function safeJsonParse<T>(raw: string | null, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeStorageSet(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.warn(`Could not persist ${key}:`, err);
+  }
+}
+
 export default function App() {
   // Session Persistence States
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -69,11 +86,12 @@ export default function App() {
   // Load session if logged in in background
   useEffect(() => {
     const savedUsn = localStorage.getItem('mite_session_usn');
-    const savedRole = localStorage.getItem('mite_session_role') as 'student' | 'parent' | 'admin' | null;
+    const savedRole = localStorage.getItem('mite_session_role');
+    const validRoles = ['student', 'parent', 'admin'] as const;
 
-    if (savedUsn && savedRole) {
+    if (savedUsn && savedRole && (validRoles as readonly string[]).includes(savedRole)) {
       setUsn(savedUsn);
-      setRole(savedRole);
+      setRole(savedRole as 'student' | 'parent' | 'admin');
       setIsLoggedIn(true);
       initializeStudentData(savedUsn);
     }
@@ -88,48 +106,48 @@ export default function App() {
 
     // 1. Profile load
     const keyProfile = `mite_profile_${canonicalUsn}`;
-    const savedProfile = localStorage.getItem(keyProfile);
-    if (savedProfile) {
-      setProfile(JSON.parse(savedProfile));
+    const initialProf: StudentProfile = {
+      ...defaultProfile,
+      name: mockName,
+      usn: canonicalUsn,
+      email: matchedMock ? `${mockName.toLowerCase().replace(/\s+/g, '')}@mite.ac.in` : 'student@mite.ac.in'
+    };
+    const parsedProfile = safeJsonParse<StudentProfile | null>(localStorage.getItem(keyProfile), null);
+    if (parsedProfile && typeof parsedProfile.name === 'string') {
+      setProfile(parsedProfile);
     } else {
-      const initialProf: StudentProfile = {
-        ...defaultProfile,
-        name: mockName,
-        usn: canonicalUsn,
-        email: matchedMock ? `${mockName.toLowerCase().replace(/\s+/g, '')}@mite.ac.in` : 'student@mite.ac.in'
-      };
       setProfile(initialProf);
-      localStorage.setItem(keyProfile, JSON.stringify(initialProf));
+      safeStorageSet(keyProfile, initialProf);
     }
 
     // 2. Attendance load
     const keyAttendance = `mite_attendance_${canonicalUsn}`;
-    const savedAttendance = localStorage.getItem(keyAttendance);
-    if (savedAttendance) {
-      setAttendance(JSON.parse(savedAttendance));
+    const parsedAttendance = safeJsonParse<SubjectAttendance[] | null>(localStorage.getItem(keyAttendance), null);
+    if (Array.isArray(parsedAttendance)) {
+      setAttendance(parsedAttendance);
     } else {
       setAttendance(defaultAttendance);
-      localStorage.setItem(keyAttendance, JSON.stringify(defaultAttendance));
+      safeStorageSet(keyAttendance, defaultAttendance);
     }
 
     // 3. Marks load
     const keyMarks = `mite_marks_${canonicalUsn}`;
-    const savedMarks = localStorage.getItem(keyMarks);
-    if (savedMarks) {
-      setMarks(JSON.parse(savedMarks));
+    const parsedMarks = safeJsonParse<SubjectMarks[] | null>(localStorage.getItem(keyMarks), null);
+    if (Array.isArray(parsedMarks)) {
+      setMarks(parsedMarks);
     } else {
       setMarks(defaultMarks);
-      localStorage.setItem(keyMarks, JSON.stringify(defaultMarks));
+      safeStorageSet(keyMarks, defaultMarks);
     }
 
     // 4. Fees load
     const keyFees = `mite_fees_${canonicalUsn}`;
-    const savedFees = localStorage.getItem(keyFees);
-    if (savedFees) {
-      setFees(JSON.parse(savedFees));
+    const parsedFees = safeJsonParse<FeeItem[] | null>(localStorage.getItem(keyFees), null);
+    if (Array.isArray(parsedFees)) {
+      setFees(parsedFees);
     } else {
       setFees(defaultFees);
-      localStorage.setItem(keyFees, JSON.stringify(defaultFees));
+      safeStorageSet(keyFees, defaultFees);
     }
 
     // 5. Timetable load
@@ -137,32 +155,32 @@ export default function App() {
 
     // 6. Circulars
     const keyCirculars = `mite_circulars_global`;
-    const savedCirculars = localStorage.getItem(keyCirculars);
-    if (savedCirculars) {
-      setCirculars(JSON.parse(savedCirculars));
+    const parsedCirculars = safeJsonParse<AcademicCircular[] | null>(localStorage.getItem(keyCirculars), null);
+    if (Array.isArray(parsedCirculars)) {
+      setCirculars(parsedCirculars);
     } else {
       setCirculars(defaultCirculars);
-      localStorage.setItem(keyCirculars, JSON.stringify(defaultCirculars));
+      safeStorageSet(keyCirculars, defaultCirculars);
     }
 
     // 7. Messages
     const keyMessages = `mite_messages_${canonicalUsn}`;
-    const savedMessages = localStorage.getItem(keyMessages);
-    if (savedMessages) {
-      setMessages(JSON.parse(savedMessages));
+    const parsedMessages = safeJsonParse<MentorMessage[] | null>(localStorage.getItem(keyMessages), null);
+    if (Array.isArray(parsedMessages)) {
+      setMessages(parsedMessages);
     } else {
       setMessages(defaultMessages);
-      localStorage.setItem(keyMessages, JSON.stringify(defaultMessages));
+      safeStorageSet(keyMessages, defaultMessages);
     }
 
     // 8. Leaves
     const keyLeaves = `mite_leaves_${canonicalUsn}`;
-    const savedLeaves = localStorage.getItem(keyLeaves);
-    if (savedLeaves) {
-      setLeaves(JSON.parse(savedLeaves));
+    const parsedLeaves = safeJsonParse<LeaveRequest[] | null>(localStorage.getItem(keyLeaves), null);
+    if (Array.isArray(parsedLeaves)) {
+      setLeaves(parsedLeaves);
     } else {
       setLeaves(defaultLeaves);
-      localStorage.setItem(keyLeaves, JSON.stringify(defaultLeaves));
+      safeStorageSet(keyLeaves, defaultLeaves);
     }
   };
 
@@ -237,16 +255,17 @@ export default function App() {
     e.preventDefault();
     if (!profile || !usn) return;
 
+    const safeCgpa = Number.isFinite(editCgpa) ? Math.min(10.0, Math.max(0.0, editCgpa)) : profile.cgpa;
     const updated: StudentProfile = {
       ...profile,
       name: editName.trim(),
       email: editEmail.trim(),
       mobile: editMobile.trim(),
-      cgpa: Math.min(10.0, Math.max(0.0, editCgpa))
+      cgpa: safeCgpa
     };
 
     setProfile(updated);
-    localStorage.setItem(`mite_profile_${usn}`, JSON.stringify(updated));
+    safeStorageSet(`mite_profile_${usn}`, updated);
     setIsEditingProfile(false);
   };
 
@@ -458,7 +477,7 @@ export default function App() {
       </header>
 
       {/* Main Content Stage */}
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main key={usn} className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {currentTab === 'dashboard' && (
           <Dashboard 
             profile={profile} 

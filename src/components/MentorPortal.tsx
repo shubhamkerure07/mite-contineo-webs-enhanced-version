@@ -66,9 +66,9 @@ export default function MentorPortal({
       let replyText = `Hello. Thank you for your message. I am currently reviewing ${profile.name}'s weekly attendance records. If you have any queries about CGIP (21CS63) classes conducted, I'll request Prof. Ramesh Bhat to evaluate his remedial file.`;
       
       if (question.includes('leave') || question.includes('sick') || question.includes('absence')) {
-        replyText = `Thank you for the notification regarding his leave model. Please make sure to upload the formal medical slip or certificate via our Leave Submission Panel below, and I will endorse it for HOD approval promptly.`;
+        replyText = `Thank you for the notification regarding ${profile.name}'s leave request. Please make sure to upload the formal medical slip or certificate via our Leave Submission Panel below, and I will endorse it for HOD approval promptly.`;
       } else if (question.includes('mark') || question.includes('ia') || question.includes('cie') || question.includes('score')) {
-        replyText = `Suhas has shown great focus in his Full Stack Web Development (21CS62) labs. His performance is consistent. For his upcoming CIE-3 tests, completing the previous year VTU questions is highly advised.`;
+        replyText = `${profile.name} has shown great focus in Full Stack Web Development (21CS62) labs. Performance is consistent; for upcoming CIE-3 tests, reviewing previous year VTU questions is highly advised.`;
       } else if (question.includes('fee') || question.includes('installment') || question.includes('bus')) {
         replyText = `For accounts disputes or Bus Fee clearance, you can securely execute payments online. Once the transaction completes, the system updates immediately. I have notified our department accounts desk.`;
       }

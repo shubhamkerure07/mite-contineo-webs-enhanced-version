@@ -3,7 +3,7 @@
 # 🏛️ MITE Contineo — Enhanced Collegiate Student Portal
 
 **A modernized, AI-augmented student portal reimagined for Mangalore Institute of Technology & Engineering (MITE)**  
-*Eliminating academic ERP friction with instant attendance calculators, interactive timetables, IA marks analytics, and a campus Gemini AI assistant.*
+*Eliminating academic ERP friction with instant attendance calculators, interactive timetables, IA marks analytics, and a counselor-parent mentor hub.*
 
 [![Live Website](https://img.shields.io/badge/Live_Website-mite--contineo.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://mite-contineo-webs-enhanced-version.vercel.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -51,7 +51,7 @@ The application is deployed live on Vercel:
 
 Collegiate Enterprise Resource Planning (ERP) portals are often cumbersome, difficult to navigate on mobile devices, and slow to deliver critical daily information. 
 
-**MITE Contineo Enhanced** is a comprehensive student-centric reimagination engineered specifically for students at **Mangalore Institute of Technology & Engineering (MITE)**. Built from the ground up with **React 19**, **TypeScript**, and **Tailwind CSS**, it brings a lightning-fast native web feel, real-time attendance margin calculations, intuitive timetable navigation, and an intelligent **Google Gemini AI** academic assistant.
+**MITE Contineo Enhanced** is a comprehensive student-centric reimagination engineered specifically for students at **Mangalore Institute of Technology & Engineering (MITE)**. Built from the ground up with **React 19**, **TypeScript**, and **Tailwind CSS**, it brings a lightning-fast native web feel, real-time attendance margin calculations, intuitive timetable navigation, and an interactive **Counselor-Parent Mentor Hub**.
 
 ---
 
@@ -103,8 +103,8 @@ Collegiate Enterprise Resource Planning (ERP) portals are often cumbersome, diff
 ### 📢 7. Digital Notice Board & Circulars (`src/components/Circulars.tsx`)
 - **Centralized Circulars:** Direct access to official VTU university guidelines, college events, and semester examination circulars.
 
-### 🤖 8. Gemini AI Academic Copilot
-- **Smart Campus Assistant:** Powered by `@google/genai` to immediately answer student questions regarding academic calendars, grading criteria, syllabus topics, and campus logistics.
+### 🤖 8. Interactive Counselor-Parent Mentor Hub
+- **Simulated Advisor Assistant:** Responds to common student queries regarding attendance, CIE tests, leave applications, and fees, paired with a persistent leave approval ledger.
 
 ---
 
@@ -113,8 +113,7 @@ Collegiate Enterprise Resource Planning (ERP) portals are often cumbersome, diff
 - **Frontend:** React 19, TypeScript, Vite 6
 - **Styling & Animation:** Tailwind CSS v4, Motion (Framer Motion)
 - **Icons:** Lucide React
-- **AI Integration:** Google Gemini API (`@google/genai`)
-- **Backend / Mock API:** Express 4, Node.js
+- **Persistence:** Client-side `localStorage` per USN session
 
 ---
 
@@ -128,11 +127,7 @@ cd mite-contineo-webs-enhanced-version
 # 2. Install dependencies
 npm install
 
-# 3. Configure environment variables
-# Copy .env.example to .env and configure your Google Gemini API key:
-# GEMINI_API_KEY=your_gemini_api_key_here
-
-# 4. Start local development server
+# 3. Start local development server
 npm run dev
 ```
 
